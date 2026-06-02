@@ -1,0 +1,13 @@
+// Auto-converted from /tmp/overlay-broadcast/crates/ckd/src/error.rs
+
+use thiserror::Error;
+/// Errors from child key derivation and the signature pin.
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum CkdError {
+ BadKey,
+ BadPublicKey,
+ InvalidIndex,
+ DerivationFailed,
+ HardenedNeedsPrivate,
+}
+

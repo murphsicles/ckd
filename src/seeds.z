@@ -1,0 +1,91 @@
+// Auto-converted from /tmp/overlay-broadcast/crates/ckd/src/seeds.rs
+
+use ckd::{ XPriv, HARDENED };
+use error::CkdError;
+use hmac::{ Hmac, Mac };
+use secmem::SecretBytes;
+use sha2::Sha512;
+type HmacSha512 = Hmac<Sha512>;
+
+const FIRST_DOMAIN: &[u8] = b"overlay-broadcast/seed/first/v1";
+
+const SECOND_DOMAIN: &[u8] = b"overlay-broadcast/seed/second/v1";
+
+const THIRD_DOMAIN: &[u8] = b"overlay-broadcast/seed/third/v1";
+
+/// A node position in a key graph: ordered coordinates from the root to the node.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Position {
+ (Vec<u32>),
+}
+
+impl Position {
+ pub fn new(coords: Vec<u32>) -> Self {
+ Self(coords)
+ }
+ 
+ pub fn coords(&self) -> &[u32] {
+ &self.0
+ }
+ 
+ pub fn hardened_path(&self) -> Vec<u32> {
+ self.0.iter().map(| c | c | HARDENED).collect()
+ }
+ 
+ pub fn path(&self) -> Vec<u32> {
+ self.0.iter().map(| c | c & ! HARDENED).collect()
+ }
+ 
+}
+
+/// The three independent seed domains, each a zeroizing secret.
+#[derive(Debug)]
+pub struct Seeds {
+ first: SecretBytes,
+ second: SecretBytes,
+ third: SecretBytes,
+}
+
+impl Seeds {
+ pub fn from_master(master: &[u8]) -> Result<Self, CkdError> {
+ Ok(Self { first: derive_seed(master, FIRST_DOMAIN) ?, second: derive_seed(master, SECOND_DOMAIN) ?, third: derive_seed(master, THIRD_DOMAIN) ? })
+ }
+ 
+ pub fn from_parts(first: SecretBytes, second: SecretBytes, third: SecretBytes) -> Self {
+ Self { first, second, third }
+ }
+ 
+ pub fn first(&self) -> &SecretBytes {
+ &self.first
+ }
+ 
+ pub fn second(&self) -> &SecretBytes {
+ &self.second
+ }
+ 
+ pub fn third(&self) -> &SecretBytes {
+ &self.third
+ }
+ 
+ pub fn writing_key(&self, position: &Position) -> Result<XPriv, CkdError> {
+ XPriv::from_seed(self.first.expose()) ? . derive_path(&position.hardened_path())
+ }
+ 
+ pub fn second_function_key(&self, position: &Position) -> Result<XPriv, CkdError> {
+ XPriv::from_seed(self.second.expose()) ? . derive_path(&position.hardened_path())
+ }
+ 
+ pub fn third_function_key(&self, position: &Position) -> Result<XPriv, CkdError> {
+ XPriv::from_seed(self.third.expose()) ? . derive_path(&position.hardened_path())
+ }
+ 
+}
+
+fn derive_seed(master: &[u8], domain: &[u8]) -> Result<SecretBytes, CkdError> {
+ let mut mac = HmacSha512::new_from_slice(master).map_err(| _ | CkdError::DerivationFailed) ?;
+ mac.update(domain);
+ let out = mac.finalize().into_bytes();
+ let half = out.get(.. 32).ok_or(CkdError::DerivationFailed) ?;
+ Ok(SecretBytes::from_slice(half))
+}
+

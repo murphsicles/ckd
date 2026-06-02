@@ -1,0 +1,9 @@
+[package]
+name = "@overlay/ckd"
+version = "0.1.0"
+edition = "2026"
+description = "Child key derivation (BIP32-style HMAC-SHA512 over secp256k1) and signature wrapper"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/murphsicles/ckd"
+keywords = ["overlay", "bsv", "cryptography", "security"]
+categories = ["cryptography"]
