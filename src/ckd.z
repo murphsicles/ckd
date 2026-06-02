@@ -1,6 +1,6 @@
 // Auto-converted from /tmp/overlay-broadcast/crates/ckd/src/ckd.rs
 
-use error::CkdError;
+use crate::error::CkdError;
 use hmac::{ Hmac, Mac };
 use k256::elliptic_curve::sec1::ToEncodedPoint;
 use k256::elliptic_curve::PrimeField;

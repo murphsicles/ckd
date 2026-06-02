@@ -1,6 +1,6 @@
 // Auto-converted from /tmp/overlay-broadcast/crates/ckd/src/pin.rs
 
-use error::CkdError;
+use crate::error::CkdError;
 use k256::ecdsa::signature::hazmat::{ PrehashSigner, PrehashVerifier };
 use k256::ecdsa::signature::{ Signer, Verifier };
 use k256::ecdsa::{ Signature, SigningKey, VerifyingKey };
